@@ -10,12 +10,26 @@ const findByField = (field, value) => Object.fromEntries(
   Object.entries(books).filter(([, book]) => book[field].toLocaleLowerCase() === String(value).trim().toLocaleLowerCase())
 );
 
+const requestJson = async (path, allowEmpty = false) => {
+  try {
+    const response = await axios.get(path, { baseURL: apiBaseUrl(), timeout: 5000 });
+    if (response.data == null || (!allowEmpty && typeof response.data === 'object' && Object.keys(response.data).length === 0)) throw new Error('No matching books were returned.');
+    return response.data;
+  } catch (error) {
+    const status = error.response?.status;
+    const detail = status ? `Request failed with status ${status}.` : error.message;
+    const wrapped = new Error(`Book API request failed: ${detail}`);
+    wrapped.cause = error;
+    throw wrapped;
+  }
+};
+
 // Promise based Axios helpers required by the assignment.
-const getAllBooks = async () => (await axios.get('/', { baseURL: apiBaseUrl() })).data;
-const getBookByISBN = async (isbn) => (await axios.get(`/isbn/${encodeURIComponent(isbn)}`, { baseURL: apiBaseUrl() })).data;
-const getBooksByAuthor = async (author) => (await axios.get(`/author/${encodeURIComponent(author)}`, { baseURL: apiBaseUrl() })).data;
-const getBooksByTitle = async (title) => (await axios.get(`/title/${encodeURIComponent(title)}`, { baseURL: apiBaseUrl() })).data;
-const getBookReview = async (isbn) => (await axios.get(`/review/${encodeURIComponent(isbn)}`, { baseURL: apiBaseUrl() })).data;
+const getAllBooks = () => requestJson('/');
+const getBookByISBN = (isbn) => requestJson(`/isbn/${encodeURIComponent(isbn)}`);
+const getBooksByAuthor = (author) => requestJson(`/author/${encodeURIComponent(author)}`);
+const getBooksByTitle = (title) => requestJson(`/title/${encodeURIComponent(title)}`);
+const getBookReview = (isbn) => requestJson(`/review/${encodeURIComponent(isbn)}`, true);
 
 public_users.post('/register', (req, res, next) => {
   try {
