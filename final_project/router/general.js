@@ -24,12 +24,27 @@ const requestJson = async (path, allowEmpty = false) => {
   }
 };
 
-// Promise based Axios helpers required by the assignment.
-const getAllBooks = () => requestJson('/');
-const getBookByISBN = (isbn) => requestJson(`/isbn/${encodeURIComponent(isbn)}`);
-const getBooksByAuthor = (author) => requestJson(`/author/${encodeURIComponent(author)}`);
-const getBooksByTitle = (title) => requestJson(`/title/${encodeURIComponent(title)}`);
-const getBookReview = (isbn) => requestJson(`/review/${encodeURIComponent(isbn)}`, true);
+// Promise based Axios helpers required by the assignment. Each helper reports failures explicitly.
+const getAllBooks = async () => {
+  try { return await requestJson('/'); }
+  catch (error) { throw new Error(`Unable to retrieve all books: ${error.message}`, { cause: error }); }
+};
+const getBookByISBN = async (isbn) => {
+  try { return await requestJson(`/isbn/${encodeURIComponent(isbn)}`); }
+  catch (error) { throw new Error(`Unable to retrieve ISBN ${isbn}: ${error.message}`, { cause: error }); }
+};
+const getBooksByAuthor = async (author) => {
+  try { return await requestJson(`/author/${encodeURIComponent(author)}`); }
+  catch (error) { throw new Error(`Unable to retrieve books by author: ${error.message}`, { cause: error }); }
+};
+const getBooksByTitle = async (title) => {
+  try { return await requestJson(`/title/${encodeURIComponent(title)}`); }
+  catch (error) { throw new Error(`Unable to retrieve books by title: ${error.message}`, { cause: error }); }
+};
+const getBookReview = async (isbn) => {
+  try { return await requestJson(`/review/${encodeURIComponent(isbn)}`, true); }
+  catch (error) { throw new Error(`Unable to retrieve review for ISBN ${isbn}: ${error.message}`, { cause: error }); }
+};
 
 public_users.post('/register', (req, res, next) => {
   try {
